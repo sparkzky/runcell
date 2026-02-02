@@ -1,4 +1,23 @@
-.PHONY: fmt fmt-check test build clean help
+ifdef DADK_CURRENT_BUILD_DIR
+# 如果是在dadk中编译，那么安装到dadk的安装目录中
+	INSTALL_DIR = $(DADK_CURRENT_BUILD_DIR)
+else
+# 如果是在本地编译，那么安装到当前目录下的install目录中
+	INSTALL_DIR = ./install
+endif
+
+
+ifeq ($(ARCH), x86_64)
+	export RUST_TARGET=x86_64-unknown-linux-musl
+else ifeq ($(ARCH), riscv64)
+	export RUST_TARGET=riscv64gc-unknown-linux-gnu
+else 
+# 默认为x86_86，用于本地编译
+	export RUST_TARGET=x86_64-unknown-linux-musl
+endif
+
+
+.PHONY: fmt fmt-check test build clean help install
 
 # Default target
 help:
@@ -30,3 +49,6 @@ build:
 # Clean build artifacts
 clean:
 	cargo clean
+
+install:
+	cargo install --target $(RUST_TARGET) --path crate/cli --no-track --root $(INSTALL_DIR) --force
